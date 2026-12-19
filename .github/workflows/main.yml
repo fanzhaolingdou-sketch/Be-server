@@ -15,7 +15,7 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate Xcode project
+      - name: Generate Xcode project & Build
         run: |
           if [ -f project.yml ]; then
             WORK_DIR="."
@@ -29,13 +29,10 @@ jobs:
             WORK_DIR="$(dirname "$FOUND")"
           fi
           echo "Using project directory: $WORK_DIR"
-          echo "WORK_DIR=$WORK_DIR" >> "$GITHUB_ENV"
           cd "$WORK_DIR"
+          
           xcodegen generate
-
-      - name: Build unsigned .app
-        run: |
-          cd "$WORK_DIR"
+          
           xcodebuild \
             -project CraftBridge.xcodeproj \
             -scheme CraftBridge \
@@ -47,10 +44,6 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Package unsigned .ipa
-        run: |
-          cd "$WORK_DIR"
-          rm -rf Payload
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/CraftBridge.app Payload/
           zip -r "$GITHUB_WORKSPACE/CraftBridge-unsigned.ipa" Payload
