@@ -1,0 +1,62 @@
+name: Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          if [ -f project.yml ]; then
+            WORK_DIR="."
+          else
+            FOUND="$(find . -maxdepth 3 -name project.yml | head -n 1)"
+            if [ -z "$FOUND" ]; then
+              echo "Error: project.yml not found in repository"
+              ls -la
+              exit 1
+            fi
+            WORK_DIR="$(dirname "$FOUND")"
+          fi
+          echo "Using project directory: $WORK_DIR"
+          echo "WORK_DIR=$WORK_DIR" >> "$GITHUB_ENV"
+          cd "$WORK_DIR"
+          xcodegen generate
+
+      - name: Build unsigned .app
+        run: |
+          cd "$WORK_DIR"
+          xcodebuild \
+            -project CraftBridge.xcodeproj \
+            -scheme CraftBridge \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned .ipa
+        run: |
+          cd "$WORK_DIR"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/CraftBridge.app Payload/
+          zip -r "$GITHUB_WORKSPACE/CraftBridge-unsigned.ipa" Payload
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CraftBridge-unsigned-ipa
+          path: CraftBridge-unsigned.ipa
