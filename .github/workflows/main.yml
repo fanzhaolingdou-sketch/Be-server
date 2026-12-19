@@ -19,18 +19,17 @@ jobs:
         run: |
           echo "=== Workspace contents ==="
           ls -la
-          if [ -f project.yml ]; then
+          if [ -d Sources ] && [ -f project.yml ]; then
             WORK_DIR="."
           else
             FOUND="$(find . -maxdepth 3 -name project.yml | head -n 1)"
-            if [ -z "$FOUND" && -f ../project.yml ]; then
-              WORK_DIR=".."
-            elif [ -z "$FOUND" ]; then
-              echo "Error: project.yml not found. Searching parent:"
-              ls -la .. || true
-              exit 1
-            else
+            if [ -n "$FOUND" ]; then
               WORK_DIR="$(dirname "$FOUND")"
+            elif [ -d ../Sources ] && [ -f ../project.yml ]; then
+              WORK_DIR=".."
+            else
+              echo "Error: project.yml or Sources not found."
+              exit 1
             fi
           fi
           echo "Using project directory: $WORK_DIR"
