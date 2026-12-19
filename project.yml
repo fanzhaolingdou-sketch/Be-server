@@ -1,0 +1,24 @@
+name: CraftBridge
+options:
+  bundleIdPrefix: jp.craftbridge
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  CraftBridge:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    info:
+      path: Sources/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.craftbridge.manager
+        INFOPLIST_KEY_CFBundleDisplayName: CraftBridge
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        SWIFT_VERSION: "5.9"
