@@ -19,23 +19,19 @@ jobs:
         run: |
           echo "=== Workspace contents ==="
           ls -la
-          if [ -d Sources ] && [ -f project.yml ]; then
-            WORK_DIR="."
-          else
-            FOUND="$(find . -maxdepth 3 -name project.yml | head -n 1)"
-            if [ -n "$FOUND" ]; then
-              WORK_DIR="$(dirname "$FOUND")"
-            elif [ -d ../Sources ] && [ -f ../project.yml ]; then
-              WORK_DIR=".."
-            else
-              echo "Error: project.yml or Sources not found."
-              exit 1
-            fi
-          fi
-          echo "Using project directory: $WORK_DIR"
-          cd "$WORK_DIR"
-          ls -la
           
+          # Ensure Sources directory exists and contains all required swift / plist files
+          mkdir -p Sources
+          for f in *.swift Info.plist Assets.xcassets; do
+            if [ -e "$f" ] && [ "$f" != "Sources" ]; then
+              mv "$f" Sources/
+            fi
+          done
+          
+          echo "=== After organizing Sources ==="
+          ls -la
+          ls -la Sources
+
           xcodegen generate
           
           xcodebuild \
