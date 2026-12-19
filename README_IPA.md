@@ -4,9 +4,10 @@
 
 ## スマホ（iPhone / iPad）だけで .ipa を作る手順
 1. GitHub にログインし、新しいリポジトリを作成します（Public でも Private でも可）。
-2. このZIPを展開した中身（`.github/` フォルダ含む）をリポジトリへアップロードします。
-3. リポジトリの **「Actions」** タブを開き、**「Build Unsigned IPA」** → **「Run workflow」** をタップします。
-4. 2〜4分ほど待つとビルドが完了し、Artifacts から **`CraftBridge-unsigned-ipa`（`CraftBridge-unsigned.ipa`）** をダウンロードできます。
+2. このZIPを展開した中身をリポジトリへアップロードします。
+3. **iPhoneの「ファイル」アプリでは `.github/` フォルダが隠しフォルダで見えません。** その場合は GitHub 上で **「Add file」→「Create new file」** を押し、ファイル名に **`.github/workflows/main.yml`** と入力して、同梱の **`github-workflow/main.yml`** の中身（またはアプリ画面の「main.yml をコピー」）をそのまま貼り付けて保存してください。
+4. リポジトリの **「Actions」** タブを開き、**「Build Unsigned IPA」** → **「Run workflow」** をタップします。
+5. 2〜4分ほど待つとビルドが完了し、Artifacts から **`CraftBridge-unsigned-ipa`（`CraftBridge-unsigned.ipa`）** をダウンロードできます。
 
 ## インストール方法（未署名IPA対応ツール）
 - TrollStore（対応iOSバージョンの場合そのまま永続インストール）

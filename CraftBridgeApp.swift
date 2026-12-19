@@ -119,7 +119,7 @@ struct ContentView: View {
                 }
                 .navigationTitle("ネイティブサーバー")
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .navigationBarTrailing) {
                         Button("閉じる") { showServerSheet = false }
                     }
                 }
