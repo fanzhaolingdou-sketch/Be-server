@@ -17,19 +17,25 @@ jobs:
 
       - name: Generate Xcode project & Build
         run: |
+          echo "=== Workspace contents ==="
+          ls -la
           if [ -f project.yml ]; then
             WORK_DIR="."
           else
             FOUND="$(find . -maxdepth 3 -name project.yml | head -n 1)"
-            if [ -z "$FOUND" ]; then
-              echo "Error: project.yml not found in repository"
-              ls -la
+            if [ -z "$FOUND" && -f ../project.yml ]; then
+              WORK_DIR=".."
+            elif [ -z "$FOUND" ]; then
+              echo "Error: project.yml not found. Searching parent:"
+              ls -la .. || true
               exit 1
+            else
+              WORK_DIR="$(dirname "$FOUND")"
             fi
-            WORK_DIR="$(dirname "$FOUND")"
           fi
           echo "Using project directory: $WORK_DIR"
           cd "$WORK_DIR"
+          ls -la
           
           xcodegen generate
           
